@@ -301,6 +301,32 @@
   .aporte .btn{width:100%;text-align:center;font-size:1.05rem;padding:15px}
   .aporte .btn.pronto{display:block;opacity:.6;cursor:default;transform:none}
   @media(min-width:761px){button.nivel{position:relative}.nivel .tag-dest{position:absolute;top:18px;right:16px}}
+  /* Equipo que te protege (Amazon) */
+  .eti-sec{display:block;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--amarillo);font-weight:700;margin-bottom:6px}
+  .equipo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+  .equipo-card{display:flex;flex-direction:column;gap:12px;background:var(--asfalto2);border:1px solid var(--linea);border-radius:16px;padding:18px;text-decoration:none;color:var(--texto);transition:border-color .15s,transform .15s}
+  .equipo-card:hover{border-color:rgba(255,199,44,.6);transform:translateY(-2px)}
+  .equipo-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--amarillo);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25)}
+  .equipo-ico svg{width:22px;height:22px}
+  .equipo-txt{display:flex;flex-direction:column;gap:4px;flex:1}
+  .equipo-tag{align-self:flex-start;font-size:.68rem;font-weight:700;letter-spacing:.5px;color:var(--suave);border:1px solid var(--linea);border-radius:99px;padding:2px 9px}
+  .equipo-txt b{font-size:1.02rem}
+  .equipo-por{font-size:.88rem;color:var(--suave);line-height:1.45}
+  .equipo-ir{font-weight:700;font-size:.88rem;color:var(--amarillo)}
+  .equipo-nota{margin-top:16px;font-size:.78rem;color:var(--suave)}
+  .equipo-mas{display:inline-block;margin-top:8px;color:var(--texto);text-decoration:none;font-size:.92rem;border-bottom:1px dashed rgba(255,199,44,.5)}
+  .equipo-mas b{color:var(--amarillo)}
+  @media(max-width:900px){.equipo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){
+    #equipo .eti-sec,#equipo h2,#equipo .sub,.equipo-nota{text-align:center;margin-left:auto;margin-right:auto}
+    #equipo h2{font-size:1.5rem;line-height:1.2}
+    #equipo{text-align:left}
+    .equipo-grid{grid-template-columns:1fr;gap:10px}
+    .equipo-card{display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:6px;padding:14px 16px}
+    .equipo-ico{grid-row:1 / span 2}
+    .equipo-ir{grid-column:2;font-size:.85rem}
+    .equipo-mas{display:block;text-align:center;border:0}
+  }
   /* Aporte en celular: filas compactas tipo lista */
   @media(max-width:760px){
     .aporte .eti,.aporte h2,.aporte .sub{text-align:center;margin-left:auto;margin-right:auto}
@@ -349,7 +375,9 @@
     var el = e.target.closest('a, .marco');
     if (!el) return;
     var ev = null, p = {};
-    if (el.classList.contains('ley-link')) { ev = 'clic_ley_pdf'; }
+    if (el.classList.contains('equipo-card')) { ev = 'clic_amazon'; p.producto = el.dataset.producto; }
+    else if (el.classList.contains('equipo-mas')) { ev = 'clic_zona_ofertas'; }
+    else if (el.classList.contains('ley-link') && /\.pdf$/i.test(el.getAttribute('href'))) { ev = 'clic_ley_pdf'; }
     else if (el.classList.contains('marco')) {
       var h = el.closest('.video'); ev = 'ver_reel'; p.reel = h ? h.querySelector('h3').innerText : '';
     } else if (el.matches('.curso, a[href$="curso.html"]')) { ev = 'clic_curso'; p.ubicacion = el.classList.contains('curso') ? 'barra' : 'pagina'; }
@@ -451,6 +479,48 @@
         <p class="nota">Cálculo aproximado con g = 9.81 m/s². En la vida real influyen las gomas, los frenos y el peso del vehículo.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="equipo">
+  <div class="wrap">
+    <span class="eti-sec">Equipo que te protege</span>
+    <h2>La física no perdona. Tu equipo sí te ayuda.</h2>
+    <p class="sub">Lo que recomendamos para tu carro y tu motor, y por qué funciona.</p>
+    <div class="equipo-grid">
+      <a class="equipo-card" href="https://www.amazon.com/s?k=casco+moto+certificado+DOT&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Casco certificado (DOT)">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Moto</span><b>Casco certificado (DOT)</b><span class="equipo-por">El casco absorbe el golpe y alarga el tiempo del impacto: menos fuerza sobre tu cabeza.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+      <a class="equipo-card" href="https://www.amazon.com/s?k=dash+cam+para+carro&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Cámara para el carro (dashcam)">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Carro</span><b>Cámara para el carro (dashcam)</b><span class="equipo-por">Graba todo el camino. Si te chocan, tienes la prueba de quién falló.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+      <a class="equipo-card" href="https://www.amazon.com/s?k=medidor+presion+llantas+digital&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Medidor de presión de gomas">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Carro y moto</span><b>Medidor de presión de gomas</b><span class="equipo-por">Gomas bajas agarran menos el asfalto y necesitas más metros para frenar.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+      <a class="equipo-card" href="https://www.amazon.com/s?k=kit+triangulos+emergencia+chaleco+reflectivo&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Triángulos y chaleco reflectivo">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Carro</span><b>Triángulos y chaleco reflectivo</b><span class="equipo-por">Si te quedas en la vía de noche, que te vean a tiempo y no encima.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+      <a class="equipo-card" href="https://www.amazon.com/s?k=soporte+celular+para+carro&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Soporte de celular">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Carro</span><b>Soporte de celular</b><span class="equipo-por">Mirar el celular 2 s a 60 km/h son 33 m manejando a ciegas.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+      <a class="equipo-card" href="https://www.amazon.com/s?k=chaqueta+moto+con+protecciones&tag=zonaoferta-20" target="_blank" rel="sponsored noopener" data-producto="Guantes y chaqueta con protecciones">
+        <span class="equipo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span>
+        <span class="equipo-txt"><span class="equipo-tag">Moto</span><b>Guantes y chaqueta con protecciones</b><span class="equipo-por">Si caes, la protección roza el asfalto en vez de tu piel.</span></span>
+        <span class="equipo-ir">Ver en Amazon →</span>
+      </a>
+    </div>
+    <p class="equipo-nota">Como afiliados de Amazon, recibimos una comisión por compras que califican, sin costo extra para ti.</p>
+    <a class="equipo-mas" href="https://lazonadeofertas.com" target="_blank" rel="noopener">¿Buscas más ofertas? Mira <b>La Zona de Ofertas</b> →</a>
   </div>
 </section>
 
