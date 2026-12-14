@@ -328,10 +328,13 @@
     .equipo-mas{display:block;text-align:center;border:0}
   }
   /* Quiénes somos */
+  .nos-cab{text-align:center;max-width:780px;margin:0 auto 26px}
+  .nos-lead{font-size:1.08rem;color:var(--suave);margin-top:4px}
+  .nos-lead b{color:var(--texto)}
   nav a{white-space:nowrap}
   @media(min-width:761px) and (max-width:1200px){nav a.nos-link{display:none}}
   #nosotros h2{font-size:clamp(1.6rem,2.6vw,2.2rem);line-height:1.15;margin-bottom:14px}
-  .nos-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+  .nos-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:stretch}
   .nos-texto p{color:var(--suave);margin-bottom:12px;max-width:640px}
   .nos-texto p b{color:var(--texto)}
   .nos-valores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
@@ -340,7 +343,12 @@
   .nos-valores span:last-child{font-size:.84rem;color:var(--suave);line-height:1.4}
   .nos-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--amarillo);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25);margin-bottom:6px}
   .nos-ico svg{width:20px;height:20px}
-  .nos-autor{background:var(--asfalto2);border:1px solid var(--linea);border-radius:18px;padding:24px 22px;text-align:center;position:relative;overflow:hidden}
+  .nos-autor{background:var(--asfalto2);border:1px solid var(--linea);border-radius:18px;padding:28px 22px 22px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .nos-yo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .nos-yo img{margin:0!important;width:72px!important;height:72px!important;flex-shrink:0}
+  .nos-yo .nos-nombre{margin:2px 0 4px;font-size:1.08rem}
+  .nos-yo .nos-lugar{margin:0}
+  .nos-autor .nos-contacto{margin-top:auto;text-align:center}
   .nos-autor::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,var(--amarillo) 0 28px,transparent 28px 46px)}
   .nos-autor img{width:88px;height:88px;border-radius:50%;border:3px solid var(--amarillo);object-fit:cover;margin:6px auto 12px;display:block;background:#111}
   .nos-rol{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--amarillo)}
@@ -352,6 +360,9 @@
   @media(max-width:900px){.nos-grid{grid-template-columns:1fr}.nos-autor{max-width:440px;width:100%;margin:0 auto}}
   @media(max-width:600px){
     #nosotros .eti-sec,#nosotros h2{text-align:center}
+    .nos-lead{font-size:.98rem}
+    .nos-autor{text-align:center}.nos-yo{flex-direction:column;gap:8px}
+    .nos-texto>p{text-align:left}
     #nosotros h2{font-size:1.5rem;line-height:1.2}
     .nos-texto p{font-size:.95rem}
     .nos-valores{grid-template-columns:1fr;gap:8px}
@@ -566,11 +577,13 @@
 
 <section id="nosotros">
   <div class="wrap">
+    <div class="nos-cab">
+      <span class="eti-sec">Quiénes somos</span>
+      <h2>Educación vial con Física, hecha en República Dominicana</h2>
+      <p class="nos-lead">Física de la Calle nace en San Francisco de Macorís con una idea simple: <b>si entiendes la física de un choque, manejas distinto.</b></p>
+    </div>
     <div class="nos-grid">
       <div class="nos-texto">
-        <span class="eti-sec">Quiénes somos</span>
-        <h2>Educación vial con Física, hecha en República Dominicana</h2>
-        <p>Física de la Calle nace en San Francisco de Macorís con una idea simple: <b>si entiendes la física de un choque, manejas distinto.</b></p>
         <p>Tomamos casos que pasan todos los días en nuestras calles, los recreamos en 3D, los explicamos con la fórmula en pantalla y los comparamos con lo que dice la Ley 63-17 de Movilidad y Tránsito. No buscamos burlarnos de nadie: queremos que cada persona entienda el riesgo y llegue viva a donde va.</p>
         <div class="nos-valores">
           <div><span class="nos-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Prevenir</b><span>Explicar por qué pasan los accidentes para que no se repitan.</span></div>
@@ -579,11 +592,15 @@
         </div>
       </div>
       <aside class="nos-autor">
-        <img src="icon-512.png" alt="Logo de Física de la Calle" width="88" height="88" loading="lazy">
-        <span class="nos-rol">Creador</span>
-        <b class="nos-nombre">Juan Carlos López Ricourt</b>
+        <div class="nos-yo">
+          <img src="icon-512.png" alt="Logo de Física de la Calle" width="72" height="72" loading="lazy">
+          <div>
+            <span class="nos-rol">Creador</span>
+            <b class="nos-nombre">Juan Carlos López Ricourt</b>
+            <span class="nos-lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>San Francisco de Macorís, RD</span>
+          </div>
+        </div>
         <p>Educador y especialista en tecnología educativa. Escribe, anima y narra cada caso de Física de la Calle.</p>
-        <span class="nos-lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>San Francisco de Macorís, RD</span>
         <a class="nos-contacto" href="https://www.facebook.com/fisicadelacalle" target="_blank" rel="noopener">Escríbenos por Facebook →</a>
       </aside>
     </div>
