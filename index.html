@@ -327,6 +327,16 @@
     .equipo-ir{grid-column:2;font-size:.85rem}
     .equipo-mas{display:block;text-align:center;border:0}
   }
+  /* Apoyo pequeño */
+  #aporte{padding-top:10px;padding-bottom:10px}
+  .apoyo-mini{display:flex;align-items:center;gap:16px;max-width:820px;margin:0 auto;background:var(--asfalto2);border:1px solid var(--linea);border-radius:16px;padding:14px 18px}
+  .apoyo-ico{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--amarillo);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25)}
+  .apoyo-ico svg{width:22px;height:22px}
+  .apoyo-mini p{flex:1;color:var(--suave);font-size:.93rem;line-height:1.45;margin:0}
+  .apoyo-mini p b{color:var(--texto)}
+  .apoyo-btn{flex:none;background:var(--amarillo);color:#111;font-weight:700;font-size:.92rem;text-decoration:none;border-radius:10px;padding:10px 16px;white-space:nowrap}
+  .apoyo-btn:hover{background:#ffd75e}
+  @media(max-width:600px){.apoyo-mini{flex-direction:column;text-align:center;gap:10px;padding:18px 16px}.apoyo-btn{width:100%;text-align:center}}
   /* Quiénes somos */
   .nos-cab{text-align:center;max-width:780px;margin:0 auto 26px}
   .nos-lead{font-size:1.08rem;color:var(--suave);margin-top:4px}
@@ -655,43 +665,10 @@
 
 <section id="aporte">
   <div class="wrap">
-    <div class="aporte">
-      <div class="eti">Apoya el proyecto</div>
-      <h2>Tu aporte acelera el próximo episodio <span class="h2-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg></span></h2>
-      <p class="sub">Cada caso lleva horas de física, animación 3D y revisión de la Ley 63-17. Si te sirve lo que hacemos, puedes ayudarnos a seguir y recibir algo a cambio.</p>
-      <div class="niveles">
-        <button type="button" class="nivel" data-price="3" aria-pressed="false">
-          <div class="emo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></div>
-          <div class="nom">Apoya un episodio</div>
-          <div class="monto">US$3 <small>o más</small></div>
-          <ul><li>Ayuda a cubrir la voz y el render de un caso</li><li>Tu nombre en los créditos del próximo episodio</li></ul>
-          <span class="elegir">Elegir este aporte</span>
-        </button>
-        <button type="button" class="nivel" data-price="5" aria-pressed="false">
-          <div class="emo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></svg></div>
-          <div class="nom">Acelera el próximo caso</div>
-          <div class="monto">US$5 <small>o más</small></div>
-          <ul><li>Ayuda a pagar la animación 3D</li><li>Tu nombre en los créditos</li><li>Ficha PDF del episodio: fórmula, números y artículo de la Ley 63-17</li></ul>
-          <span class="elegir">Elegir este aporte</span>
-        </button>
-        <button type="button" class="nivel dest sel" data-price="10" aria-pressed="true">
-          <span class="tag-dest">El favorito</span>
-          <div class="emo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" /></svg></div>
-          <div class="nom">Mantén el canal un mes</div>
-          <div class="monto">US$10 <small>o más</small></div>
-          <ul><li>Ayuda a pagar las herramientas del mes</li><li>Tu nombre en los créditos</li><li>Ficha PDF del episodio</li><li>Escoges el próximo caso que explicamos</li></ul>
-          <span class="elegir">Elegir este aporte</span>
-        </button>
-        <button type="button" class="nivel" data-price="" aria-pressed="false">
-          <div class="emo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /> <path d="m2 15 6 6" /> <path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" /></svg></div>
-          <div class="nom">Aporte libre</div>
-          <div class="monto">Tú decides</div>
-          <ul><li>Cualquier aporte suma y se agradece</li></ul>
-          <span class="elegir">Elegir este aporte</span>
-        </button>
-      </div>
-      <a class="btn pri" id="btnAporte" href="https://juancourt.gumroad.com/l/Aporte?price=10" target="_blank" rel="noopener">💛 Aportar US$10</a>
-      <p class="nota">🔒 Pago seguro con Gumroad. Escribes el monto que quieras y, después de aportar, nos respondes con tu nombre para los créditos y, si aportas US$10 o más, el caso que quieres ver.</p>
+    <div class="apoyo-mini">
+      <span class="apoyo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+      <p><b>¿Te sirve lo que hacemos?</b> Apoya el proyecto con un aporte desde US$1 y ayúdanos a seguir explicando casos.</p>
+      <a class="apoyo-btn" href="https://juancourt.gumroad.com/l/Aporte" target="_blank" rel="noopener">💛 Hacer un aporte</a>
     </div>
   </div>
 </section>
