@@ -164,7 +164,38 @@
   .ep .num{font-size:.8rem;color:var(--amarillo);font-weight:700;letter-spacing:1px;text-transform:uppercase}
   .ep code{display:block;margin-top:12px;background:#111317;border-radius:8px;padding:10px 12px;font-size:.9rem;color:var(--amarillo);overflow-x:auto}
 
-  /* Carrusel de videos */
+  /* Mini simulador del inicio */
+  .mini-sim{min-width:0;max-width:440px;width:100%;justify-self:center}
+  .ms-pantalla{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--linea);border-top:4px solid var(--amarillo);background:#0e0f12;touch-action:manipulation;user-select:none}
+  #msLienzo{display:block;width:100%;height:400px}
+  .ms-chip{position:absolute;top:10px;left:10px;background:rgba(14,15,18,.85);border:1px solid var(--linea);border-radius:99px;padding:5px 11px;font-size:.78rem;font-weight:700}
+  .ms-chip b{color:var(--amarillo)}
+  .ms-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:22px;background:rgba(10,11,13,.66)}
+  .ms-capa[hidden]{display:none}
+  .ms-eti{font-size:.74rem;letter-spacing:2px;text-transform:uppercase;color:var(--amarillo);font-weight:800}
+  .ms-tit{font-family:"Archivo Black",sans-serif;font-size:1.6rem;line-height:1.1}
+  .ms-txt{color:#cfd3da;font-size:.92rem;max-width:300px}
+  .ms-txt b{color:var(--texto)}
+  .ms-res{font-family:"Archivo Black",sans-serif;font-size:1.35rem;line-height:1.15}
+  .ms-res.ok{color:#2ecc71}.ms-res.mal{color:#ff6b75}
+  .ms-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .ms-btns .btn{padding:11px 16px;font-size:.92rem}
+  .ms-btns .btn.sec{background:transparent;color:var(--texto);border:1px solid var(--linea);font:inherit;font-weight:800;cursor:pointer;border-radius:12px}
+  .ms-frenar{width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:1.2rem;letter-spacing:1px;padding:16px;border:0;border-radius:14px;background:var(--rojo);color:#fff;box-shadow:0 5px 0 #9b1f2a;cursor:pointer}
+  .ms-frenar:active{transform:translateY(3px);box-shadow:0 2px 0 #9b1f2a}
+  .ms-frenar:disabled{opacity:.4;cursor:default}
+  .ms-mas{display:block;text-align:center;margin-top:10px;color:var(--amarillo);font-weight:700;font-size:.92rem;text-decoration:none}
+  @media(max-width:560px){#msLienzo{height:330px}}
+  /* Episodios en cuadrícula */
+  .eps-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .eps-grid .video{flex:none;min-width:0}
+  .eps-grid .video .info{padding:10px 12px 12px}
+  .eps-grid .video h3{font-size:.95rem;margin:2px 0 4px}
+  .eps-grid .video p{font-size:.8rem;color:var(--suave);margin-bottom:6px}
+  .eps-grid .portada .play{width:52px;height:52px;font-size:1.3rem}
+  @media(max-width:980px){.eps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:600px){.eps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.eps-grid .video p{display:none}}
+  /* Carrusel de videos (ya no se usa en el inicio) */
   .carrusel{position:relative;min-width:0}
   .riel{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
@@ -495,14 +526,28 @@
         <div><b>Ley 63-17</b><span>La ley en cada caso</span></div>
       </div>
     </div>
-    <div class="carrusel" id="episodios">
-      <div class="riel" id="riel"><div class="pista" id="pista"></div></div>
-      <div class="controles">
-        <button type="button" class="flecha izq" id="flechaIzq" aria-label="Reels anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <span class="ayuda">Desliza o usa las flechas</span>
-        <button type="button" class="flecha der" id="flechaDer" aria-label="Más reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    <div class="mini-sim" id="miniSim">
+      <div class="ms-pantalla" id="msPantalla">
+        <canvas id="msLienzo" aria-label="Mini simulador: una moto se atraviesa y tienes que frenar"></canvas>
+        <span class="ms-chip">🎮 Ponte a prueba · <b>50 km/h</b></span>
+        <div class="ms-capa" id="msCapa">
+          <span class="ms-eti">Mini simulador</span>
+          <b class="ms-tit">¿Frenas a tiempo?</b>
+          <span class="ms-txt">Una moto se va a atravesar. Toca <b>FRENAR</b> en cuanto la veas.</span>
+          <button type="button" class="btn pri" id="msIniciar">▶ Probar ahora</button>
+        </div>
       </div>
+      <button type="button" class="ms-frenar" id="msFrenar" disabled>FRENAR</button>
+      <a class="ms-mas" href="simuladores/frenado.html">Juega los 6 mundos completos →</a>
     </div>
+  </div>
+</section>
+
+<section id="episodios" class="eps">
+  <div class="wrap">
+    <h2>Episodios</h2>
+    <p class="sub">Cada caso, recreado en 3D y explicado con física y la Ley 63-17. Toca uno para verlo.</p>
+    <div class="eps-grid" id="pista"></div>
   </div>
 </section>
 
@@ -748,7 +793,7 @@
   const $ = id => document.getElementById(id);
 
   (function carrusel(){
-    const pista = $('pista'), caja = $('episodios'), riel = $('riel');
+    const pista = $('pista');
     let reproduciendo = false;
 
     // ===== Visor grande (maximizar) =====
@@ -779,9 +824,8 @@
       const el = f || vMarco;
       (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
     });
-    // Se dibuja la lista dos veces para que el movimiento sea continuo, sin saltos
-    [...VIDEOS, ...VIDEOS].forEach((v, k) => {
-      const i = k % VIDEOS.length;
+    // Tarjetas de los episodios (la más reciente primero)
+    VIDEOS.map((v, i) => [v, i]).reverse().forEach(([v, i]) => {
       const hay = v.youtube || v.mp4;
       const fondo = v.youtube ? `background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg)` : '';
       const card = document.createElement('article');
@@ -794,73 +838,104 @@
           </div>
         </div>
         <div class="info"><div class="num">Episodio ${String(i + 1).padStart(2, "0")}</div><h3>${v.titulo}</h3><p>${v.texto}</p>${v.youtube ? `<a class="yt-link" href="https://www.youtube.com/shorts/${v.youtube}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#fff" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>Ver en YouTube</a>` : ""}</div>`;
-      if (k >= VIDEOS.length) card.setAttribute('aria-hidden', 'true');
       if (hay) card.querySelector('.marco').addEventListener('click', function(){
-        if (riel.dataset.movido === '1') return;      // fue un arrastre, no un toque
         abrirVisor(v, i);
       });
       pista.appendChild(card);
     });
 
-    // ===== Movimiento: automático + flechas + deslizar con el dedo o el ratón =====
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const VEL = quieto ? 0 : 22;          // píxeles por segundo
-    let pausaHasta = 0, encima = false, pos = 0, tPrev = 0;
-    const mitad = () => pista.scrollWidth / 2;
-    const paso = () => (pista.querySelector('.video')?.offsetWidth || 170) + 14;
-    const envolver = () => {               // vuelta infinita sin saltos visibles
-      const m = mitad();
-      if (riel.scrollLeft >= m) riel.scrollLeft -= m;
-      else if (riel.scrollLeft <= 0) riel.scrollLeft += m;
-    };
-    const esperar = (ms = 4000) => { pausaHasta = performance.now() + ms; };
-    function avanzar(t){
-      const dt = Math.min(100, t - (tPrev || t)) / 1000; tPrev = t;
-      if (!reproduciendo && !encima && performance.now() > pausaHasta && !document.hidden && VEL){
-        pos = (pos || riel.scrollLeft) + VEL * dt;
-        riel.scrollLeft = pos;
-        if (riel.scrollLeft >= mitad()) { pos -= mitad(); riel.scrollLeft = pos; }
-      } else pos = riel.scrollLeft;
-      requestAnimationFrame(avanzar);
+  })();
+  // ===== Mini simulador del inicio: ¿Frenas a tiempo? =====
+  (function miniSim(){
+    const cv = $('msLienzo'); if (!cv) return;
+    const ctx = cv.getContext('2d'), capa = $('msCapa'), btn = $('msFrenar');
+    const V = 50 / 3.6, MU = 0.7, G = 9.81, D = 30, VISTA = 40;
+    let W = 0, H = 0, ppm = 8, e = null, raf = 0, tPrev = 0;
+    const nuevo = () => ({ fase: 'idle', s: 0, v: V, t: 0, tAp: 1.4 + Math.random() * 1.8, obsS: null, obsX: 0, tToque: null, choque: false, flash: 0 });
+    e = nuevo();
+    function medir(){
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ppm = (H * .8) / VISTA; dibujar();
     }
-    requestAnimationFrame(() => { riel.scrollLeft = 1; requestAnimationFrame(avanzar); });
-
-    // Flechas
-    const mover = dir => { esperar(); envolver(); riel.scrollBy({ left: dir * paso(), behavior: 'smooth' }); };
-    $('flechaIzq').addEventListener('click', () => mover(-1));
-    $('flechaDer').addEventListener('click', () => mover(1));
-
-    // Pausa al pasar el ratón (computadora) y al tocar (celular)
-    caja.addEventListener('mouseenter', () => encima = true);
-    caja.addEventListener('mouseleave', () => encima = false);
-    riel.addEventListener('touchstart', () => esperar(6000), { passive:true });
-    riel.addEventListener('wheel', () => esperar(), { passive:true });
-    riel.addEventListener('scroll', () => { if (performance.now() < pausaHasta) envolver(); }, { passive:true });
-
-    // Arrastrar con el ratón en computadora
-    let x0 = 0, s0 = 0, abajo = false;
-    riel.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse') return;
-      abajo = true; x0 = e.clientX; s0 = riel.scrollLeft; riel.dataset.movido = '0';
-    });
-    window.addEventListener('pointermove', e => {
-      if (!abajo) return;
-      const dx = e.clientX - x0;
-      if (Math.abs(dx) > 5) { riel.dataset.movido = '1'; riel.classList.add('arrastrando'); }
-      riel.scrollLeft = s0 - dx; esperar();
-    });
-    window.addEventListener('pointerup', () => {
-      if (!abajo) return; abajo = false; riel.classList.remove('arrastrando'); envolver();
-      setTimeout(() => riel.dataset.movido = '0', 0);
-    });
-
-    // Teclado: flechas izquierda/derecha cuando el carrusel tiene el foco
-    riel.tabIndex = 0;
-    riel.setAttribute('aria-label', 'Reels de Física de la Calle');
-    riel.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); mover(-1); }
-    });
+    function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+    function dibujar(){
+      if (!W) return;
+      const ancho = Math.min(W * .62, 9 * ppm), x0 = (W - ancho) / 2, cy = H * .86, cx = W / 2 + ancho / 4;
+      ctx.fillStyle = '#26332a'; ctx.fillRect(0, 0, W, H);
+      const cols = ['#c77d4a','#5b8fb9','#d9b44a','#8e6bb0','#c25b5b','#5aa37a'];
+      for (let k = Math.floor((e.s - 12) / 11); k * 11 < e.s + VISTA + 14; k++){
+        const y = cy - (k * 11 - e.s) * ppm, h = 7 * ppm, w = Math.min(6.5 * ppm, (W - ancho) / 2 - 2.6 * ppm);
+        if (w < 8) continue;
+        [[x0 - 2.2 * ppm - w, k], [x0 + ancho + 2.2 * ppm, k + 3]].forEach(([xa, n]) => {
+          if ((Math.abs(n) * 31) % 4 === 0){ ctx.fillStyle = '#2f6b3f'; ctx.beginPath(); ctx.arc(xa + w/2, y, 2.2 * ppm, 0, Math.PI * 2); ctx.fill(); }
+          else { ctx.fillStyle = cols[Math.abs(n) % cols.length]; ctx.fillRect(xa, y - h/2, w, h); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(xa, y - h/2, w/2, h); }
+        });
+      }
+      ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x0 - 1.6 * ppm, 0, ancho + 3.2 * ppm, H);
+      ctx.fillStyle = '#3a3e45'; ctx.fillRect(x0, 0, ancho, H);
+      ctx.fillStyle = '#e9e9e9'; ctx.fillRect(x0 + 4, 0, 3, H); ctx.fillRect(x0 + ancho - 7, 0, 3, H);
+      ctx.fillStyle = '#ffc72c'; const off = (e.s % 9) * ppm;
+      for (let y = -9 * ppm + off; y < H + 9 * ppm; y += 9 * ppm) ctx.fillRect(W/2 - 2, y, 4, 3.2 * ppm);
+      if (e.obsS !== null){                      // moto
+        const oy = cy - (e.obsS - e.s) * ppm - 2.6 * ppm, ini = x0 + ancho + 1.5 * ppm, ox = ini + (cx - ini) * e.obsX;
+        const l = 2.1 * ppm, w = .75 * ppm;
+        ctx.save(); ctx.translate(ox, oy); ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#e63946'; rr(-w/2, -l/2, w, l, w/2); ctx.fill();
+        ctx.fillStyle = '#ffc72c'; ctx.beginPath(); ctx.arc(0, -l * .05, Math.max(3, w * .55), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      const w = 1.85 * ppm, l = 4.4 * ppm, fr = e.tToque !== null;   // tu carro
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-w/2 + 3, -l/2 + 5, w, l, w * .28); ctx.fill();
+      ctx.fillStyle = '#3a86ff'; rr(-w/2, -l/2, w, l, w * .28); ctx.fill();
+      ctx.fillStyle = 'rgba(15,20,30,.85)'; rr(-w*.38, -l*.28, w*.76, l*.2, 4); ctx.fill(); rr(-w*.36, l*.2, w*.72, l*.14, 4); ctx.fill();
+      ctx.fillStyle = fr ? '#ff2b2b' : '#7a1d1d'; if (fr){ ctx.shadowColor = '#ff2b2b'; ctx.shadowBlur = 14; }
+      ctx.fillRect(-w*.44, l/2 - 4, w*.22, 4); ctx.fillRect(w*.22, l/2 - 4, w*.22, 4); ctx.restore();
+      if (e.flash > 0){ ctx.fillStyle = `rgba(230,57,70,${e.flash * .5})`; ctx.fillRect(0, 0, W, H); }
+    }
+    function paso(now){
+      const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
+      if (e.fase === 'idle'){ e.s += V * .6 * dt; dibujar(); raf = requestAnimationFrame(paso); return; }
+      e.t += dt;
+      if (e.fase === 'jugando' && e.t >= e.tAp){ e.fase = 'reaccion'; e.tAparecio = e.t; e.obsS = e.s + D; }
+      if (e.obsS !== null) e.obsX = Math.min(1, e.obsX + dt / .35);
+      if (e.tToque !== null) e.v = Math.max(0, e.v - MU * G * dt);
+      e.s += e.v * dt;
+      if (e.obsS !== null && e.s >= e.obsS && e.v > 0){ e.choque = true; e.vImp = e.v; e.s = e.obsS; e.flash = 1; return fin(); }
+      if (e.tToque !== null && e.v <= 0) return fin();
+      dibujar(); raf = requestAnimationFrame(paso);
+    }
+    function iniciar(){
+      e = nuevo(); e.fase = 'jugando'; capa.hidden = true; btn.disabled = false;
+      tPrev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(paso);
+      if (window.gtag) gtag('event', 'mini_sim_inicio');
+    }
+    function frenar(){
+      if (e.fase === 'jugando'){ cancelAnimationFrame(raf); e.fase = 'fin'; mostrar('<span class="ms-res mal">¡Muy pronto! 😅</span><span class="ms-txt">Espera a ver la moto y luego frena.</span>'); return; }
+      if (e.fase !== 'reaccion' || e.tToque !== null) return;
+      e.tToque = e.t; btn.disabled = true;
+    }
+    function fin(){
+      e.fase = 'fin'; btn.disabled = true;
+      const t0 = performance.now();
+      (function fx(n){ e.flash = Math.max(0, 1 - (n - t0) / 600); dibujar(); if (e.flash > 0) requestAnimationFrame(fx); })(t0);
+      const tr = e.tToque !== null ? e.tToque - e.tAparecio : null;
+      const sobra = tr !== null ? D - (V * tr + V * V / (2 * MU * G)) : 0;
+      const html = e.choque
+        ? `<span class="ms-res mal">💥 Chocaste a ${Math.round((e.vImp || V) * 3.6)} km/h</span><span class="ms-txt">${tr !== null ? 'Reaccionaste en ' + tr.toFixed(2) + ' s. ' : ''}A 50 km/h recorres 13.9 metros cada segundo.</span>`
+        : `<span class="ms-res ok">✅ ¡Frenaste a tiempo!</span><span class="ms-txt">Reaccionaste en <b>${tr.toFixed(2)} s</b> y te sobraron ${sobra.toFixed(1)} m. ¿Y con lluvia o de noche?</span>`;
+      setTimeout(() => mostrar(html), 650);
+      if (window.gtag) gtag('event', 'mini_sim_resultado', { resultado: e.choque ? 'choque' : 'a_tiempo', reaccion: tr !== null ? Math.round(tr * 100) / 100 : null });
+    }
+    function mostrar(html){
+      capa.innerHTML = html + '<div class="ms-btns"><button type="button" class="btn sec" id="msOtra">↻ Otra vez</button><a class="btn pri" href="simuladores/frenado.html">Jugar los 6 mundos →</a></div>';
+      capa.hidden = false; $('msOtra').addEventListener('click', iniciar);
+    }
+    $('msIniciar').addEventListener('click', iniciar);
+    btn.addEventListener('pointerdown', ev => { ev.preventDefault(); frenar(); });
+    $('msPantalla').addEventListener('pointerdown', ev => { if (ev.target.closest('button,a')) return; if (e.fase === 'jugando' || e.fase === 'reaccion') frenar(); });
+    addEventListener('resize', medir);
+    medir(); tPrev = performance.now(); raf = requestAnimationFrame(paso);
   })();
   function calc(){
     const kmh = +$('v').value, t = +$('t').value, mu = +$('mu').value;
