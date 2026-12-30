@@ -128,6 +128,13 @@
   .truco{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
   .truco p{color:var(--suave);font-size:.86rem}
   .truco b{color:var(--texto)}
+  .reintentar{background:var(--amarillo)!important;color:#111!important;box-shadow:0 6px 0 #b38a12!important;opacity:1!important}
+  .reintentar::after{content:none!important}
+  .post{display:flex;gap:12px 18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .post .btn{padding:11px 18px}
+  .ver-exp{color:var(--amarillo);font-weight:700;text-decoration:none;font-size:.92rem}
+  @media(min-width:861px){.mundos{max-height:none}}
+  @media(max-width:860px){.mundos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -166,15 +173,16 @@
           <button class="btn sec" id="btnCerca">− Más cerca</button>
           <button class="btn sec" id="btnLejos">Más lejos +</button>
         </div>
-        <input type="range" id="rango" min="0.5" max="3.5" step="0.1" value="1" aria-label="Distancia en segundos">
+        <input type="range" id="rango" min="0.5" max="4.5" step="0.1" value="1" aria-label="Distancia en segundos">
         <button class="btn pri" id="btnListo" style="width:100%">✔ Listo, mantener esta distancia</button>
       </div>
       <button class="btn frenar" id="btnFrenar" disabled>FRENAR</button>
       <span class="tecla">En computadora: flechas ↑ ↓ para la distancia y barra espaciadora para frenar</span>
+      <div class="post" id="post" hidden><button type="button" class="btn pri" id="btnSig2" hidden>Siguiente mundo →</button><a class="ver-exp" href="#resultado">📊 Ver la explicación con física ↓</a></div>
     </div>
 
     <aside class="panel">
-      <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / 9 ⭐</span></div>
+      <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / <span id="totMax">30</span> ⭐</span></div>
       <div class="mundos" id="listaMundos"></div>
       <div class="truco">
         <h3>El truco del "mil uno, mil dos"</h3>
@@ -184,7 +192,7 @@
   </section>
 
   <section class="resultado" id="resultado" hidden>
-    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 3 mundos!</b><span id="finalTxt"></span></div>
+    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 10 mundos!</b><span id="finalTxt"></span></div>
     <div class="veredicto" id="veredicto"><div><b id="vTitulo"></b><span id="vTexto"></span></div><div class="estrellas" id="vEstrellas"></div></div>
 
     <div class="acciones" style="margin-bottom:12px">
@@ -223,13 +231,29 @@
 (() => {
   const G = 9.81, LIMITE_AJUSTE = 8;
   const $ = id => document.getElementById(id);
+
+  // Botón grande: después de cada intento se vuelve "Intentar otra vez"
+  function modoReintentar(on, paso) {
+    const b = $('btnFrenar'); if (!b.dataset.txt) b.dataset.txt = b.textContent;
+    b.classList.toggle('reintentar', on);
+    if (on) { b.hidden = false; b.disabled = false; b.classList.remove('on'); b.textContent = '↻ INTENTAR OTRA VEZ'; } else b.textContent = b.dataset.txt;
+    $('post').hidden = !(on && paso !== undefined);
+    $('btnSig2').hidden = !paso;
+  }
   const cv = $('lienzo'), ctx = cv.getContext('2d');
 
   // aY: tu frenado (μ·g). aT: el camión se detiene de golpe (choca o algo se le atraviesa). meta: segundos recomendados.
   const MUNDOS = [
     { n: 1, nombre: 'Ciudad',    ico: '🏙️', v: 60, mu: 0.7,  aT: 1.0 * G, meta: 2, txt: 'A 60 km/h detrás de un camión. Algo se le atraviesa y frena de golpe.' },
     { n: 2, nombre: 'Carretera', ico: '🛣️', v: 80, mu: 0.7,  aT: 1.0 * G, meta: 2, txt: 'A 80 km/h, los mismos metros ya no alcanzan. Piensa en segundos, no en metros.' },
-    { n: 3, nombre: 'Aguacero',  ico: '🌧️', v: 80, mu: 0.45, aT: 1.1 * G, meta: 3, txt: 'Llueve: tus gomas agarran menos. Con lluvia la regla sube a 3 segundos.' }
+    { n: 3, nombre: 'Aguacero',  ico: '🌧️', v: 80, mu: 0.45, aT: 1.1 * G, meta: 3, txt: 'Llueve: tus gomas agarran menos. Con lluvia la regla sube a 3 segundos.' },
+    { n: 4, nombre: 'Autopista', ico: '🛣️', v: 100, mu: 0.7, aT: 1.1 * G, meta: 2, txt: 'A 100 km/h, 2 segundos son 56 metros. ¿Te atreves a dejarlos?' },
+    { n: 5, nombre: 'Frenazo en seco', ico: '🛑', v: 80, mu: 0.7, aT: 1.2 * G, meta: 2, txt: 'El de adelante choca y se detiene en seco, más rápido de lo que tú frenas.' },
+    { n: 6, nombre: 'De noche', ico: '🌙', v: 80, mu: 0.7, aT: 1.15 * G, meta: 3, noche: true, txt: 'De noche cuesta calcular la distancia. Deja 3 segundos.' },
+    { n: 7, nombre: 'Lluvia en autopista', ico: '🌊', v: 100, mu: 0.45, aT: 1.0 * G, meta: 3, txt: 'A 100 km/h con lluvia, tu frenado se alarga mucho.' },
+    { n: 8, nombre: 'Distraído', ico: '📱', v: 80, mu: 0.7, aT: 1.0 * G, meta: 3, pen: 1.0, txt: 'Vas mirando el celular: tardas 1 segundo más en reaccionar.' },
+    { n: 9, nombre: 'Aguacero de noche', ico: '⛈️', v: 80, mu: 0.45, aT: 1.1 * G, meta: 4, noche: true, txt: 'Lluvia y oscuridad juntas: la regla sube a 4 segundos.' },
+    { n: 10, nombre: 'La prueba final', ico: '🏆', v: 100, mu: 0.45, aT: 1.1 * G, meta: 4, noche: true, pen: 0.7, txt: 'De noche, con lluvia, a 100 km/h y algo distraído. ¿Cuánta distancia dejas?' }
   ];
   let progreso = {};
   try { progreso = JSON.parse(localStorage.getItem('fdc_2seg') || '{}') || {}; } catch (_) {}
@@ -252,16 +276,17 @@
       b.addEventListener('click', () => { if (!ok || activo()) return; mundo = m; $('resultado').hidden = true; pintarMundos(); listo(); });
       lista.appendChild(b);
     });
-    $('totEstrellas').textContent = tot;
+    $('totEstrellas').textContent = tot; $('totMax').textContent = MUNDOS.length * 3;
   }
 
   function listo(extra) {
+    modoReintentar(false);
     st = nuevo(); dibujar(st);
     $('hudMundo').textContent = 'Mundo ' + mundo.n; $('hudV').textContent = mundo.v + ' km/h'; $('hudEstado').textContent = 'Listo';
     $('ajuste').hidden = true; $('btnFrenar').hidden = false; $('btnFrenar').disabled = true; $('medidor').hidden = true;
     const a = $('aviso'); a.hidden = false;
-    a.innerHTML = (extra || '') + `<span class="num">Mundo ${mundo.n} de 3</span><h2>${mundo.ico} ${mundo.nombre}</h2><p>${mundo.txt}</p>
-      <div class="reglas"><span>${mundo.v} km/h</span><span>${mundo.mu < .6 ? '🌧️ Mojado' : '☀️ Seco'}</span><span>1️⃣ Ajusta la distancia</span><span>2️⃣ Frena</span></div>
+    a.innerHTML = (extra || '') + `<span class="num">Mundo ${mundo.n} de ${MUNDOS.length}</span><h2>${mundo.ico} ${mundo.nombre}</h2><p>${mundo.txt}</p>
+      <div class="reglas"><span>${mundo.v} km/h</span><span>${mundo.mu < .6 ? '🌧️ Mojado' : '☀️ Seco'}</span>${mundo.noche ? '<span>🌙 Noche</span>' : ''}${mundo.pen ? '<span>📱 +' + mundo.pen + ' s de reacción</span>' : ''}<span>1️⃣ Ajusta la distancia</span><span>2️⃣ Frena</span></div>
       <button class="btn pri" id="btnIniciar">▶ Arrancar</button>`;
     $('btnIniciar').addEventListener('click', iniciar);
   }
@@ -309,7 +334,7 @@
   function dibujar(e) {
     if (!W) return;
     const gapM = e.sT - e.sY;
-    vista = Math.max(45, Math.min(110, gapM + 26)); ppm = (H * .8) / vista;
+    vista = Math.max(45, Math.min(150, gapM + 26)); ppm = (H * .8) / vista;
     const mojado = mundo.mu < .6, cy = H * .86, x0 = (W - Math.min(W * .62, 11 * ppm)) / 2, ancho = Math.min(W * .62, 11 * ppm);
     const carril = W/2 + ancho/4;
     ctx.fillStyle = '#26332a'; ctx.fillRect(0, 0, W, H);
@@ -344,8 +369,9 @@
       ctx.strokeStyle = '#2ecc71'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y2); ctx.lineTo(x0 + ancho, y2); ctx.stroke();
       ctx.fillStyle = '#2ecc71'; ctx.font = '700 11px Inter, sans-serif'; ctx.fillText(mundo.meta + ' segundos', x0 + 6, y2 - 5);
     }
+    if (mundo.noche) { ctx.fillStyle = 'rgba(4,6,12,.62)'; ctx.fillRect(0, 0, W, H); }
     camion(carril, yTr, e.tFrenaCamion !== null && e.t >= e.tFrenaCamion);
-    carro(carril, cy, e.tToque !== null);
+    carro(carril, cy, e.tToque !== null && e.t >= e.tToque + (mundo.pen || 0));
     if (mojado) {
       ctx.strokeStyle = 'rgba(200,220,255,.35)'; ctx.lineWidth = 1; const t = performance.now() / 1000;
       for (let i = 0; i < 70; i++) { const x = (i * 53.7) % W, y = ((i * 91.3 + t * 900) % (H + 40)) - 20; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 12); ctx.stroke(); }
@@ -366,6 +392,7 @@
 
   // ---------- Juego ----------
   function iniciar() {
+    modoReintentar(false);
     st = nuevo(); st.fase = 'ajuste';
     $('aviso').hidden = true; $('resultado').hidden = true;
     $('ajuste').hidden = false; $('btnFrenar').hidden = true; $('rango').value = 1;
@@ -376,7 +403,7 @@
     tPrev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(paso);
     if (window.gtag) gtag('event', 'sim_2seg_inicio', { mundo: mundo.n });
   }
-  function fijarGap(seg) { if (!st || st.fase !== 'ajuste') return; st.gapObj = Math.max(.5, Math.min(3.5, seg)); $('rango').value = st.gapObj; }
+  function fijarGap(seg) { if (!st || st.fase !== 'ajuste') return; st.gapObj = Math.max(.5, Math.min(4.5, seg)); $('rango').value = st.gapObj; }
   function terminarAjuste() {
     if (!st || st.fase !== 'ajuste') return;
     st.fase = 'siguiendo'; st.tFrenaCamion = st.t + 1.2 + Math.random() * 2.2;
@@ -393,6 +420,7 @@
     if (st.fase === 'siguiendo' && st.t < st.tFrenaCamion) {
       cancelAnimationFrame(raf); st.fase = 'fin'; st.temprano = true; dibujar(st);
       listo('<h2 style="color:#ff8a93">¡Muy pronto! 😅</h2><p>El camión todavía no había frenado. Espera a ver sus luces rojas.</p><hr style="width:60%;border:0;border-top:1px solid #2c3038">');
+      modoReintentar(true);
       pintarMundos(); return;
     }
     if (st.fase !== 'reaccion' || st.tToque !== null) return;
@@ -413,7 +441,7 @@
     } else {
       if (e.fase === 'siguiendo' && e.t >= e.tFrenaCamion) { e.fase = 'reaccion'; e.gapInicial = e.sT - e.sY; $('hudEstado').textContent = '¡FRENA!'; }
       if (e.tFrenaCamion !== null && e.t >= e.tFrenaCamion) e.vT = Math.max(0, e.vT - mundo.aT * dt);
-      if (e.tToque !== null) e.vY = Math.max(0, e.vY - mundo.mu * G * dt);
+      if (e.tToque !== null && e.t >= e.tToque + (mundo.pen || 0)) e.vY = Math.max(0, e.vY - mundo.mu * G * dt);
       e.sT += e.vT * dt; e.sY += e.vY * dt;
       if (e.fase === 'siguiendo') e.gapInicial = e.sT - e.sY;
       medidor(e);
@@ -431,6 +459,7 @@
     $('hudEstado').textContent = e.choque ? 'Choque' : 'Detenido';
     resultado();
     pintarMundos();
+    modoReintentar(true, !$('btnSiguiente').hidden);
   }
 
   const f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
@@ -438,15 +467,15 @@
   function resultado() {
     const e = st, v = e.v, aY = mundo.mu * G, aT = mundo.aT;
     const gap = e.gapInicial, seg = gap / v, sinTocar = e.tToque === null;
-    const tr = sinTocar ? (e.tFin - e.tFrenaCamion) : (e.tToque - e.tFrenaCamion);
+    const tr = sinTocar ? (e.tFin - e.tFrenaCamion) : (e.tToque - e.tFrenaCamion + (mundo.pen || 0));
     const dReac = v * tr, dY = v * v / (2 * aY), dT = v * v / (2 * aT), nec = Math.max(0, dReac + dY - dT);
     const ok = !e.choque;
     const estrellas = ok ? (seg >= mundo.meta - .05 ? 3 : seg >= mundo.meta - .5 ? 2 : 1) : 0;
     if (ok && estrellas > (progreso[mundo.n] || 0)) { progreso[mundo.n] = estrellas; guardar(); }
-    const sig = ok && mundo.n < 3 ? MUNDOS[mundo.n] : null;
+    const sig = ok && mundo.n < MUNDOS.length ? MUNDOS[mundo.n] : null;
     $('btnSiguiente').hidden = !sig;
-    $('final').hidden = !(ok && mundo.n === 3);
-    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de 9 estrellas.`; }
+    $('final').hidden = !(ok && mundo.n === MUNDOS.length);
+    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de ${MUNDOS.length * 3} estrellas.`; }
     ultimo = { ok, seg, mundo: mundo.n, estrellas, vRel: e.vRel * 3.6 };
 
     $('veredicto').className = 'veredicto ' + (ok ? 'ok' : 'mal');
@@ -469,7 +498,6 @@
     nota += 'En la calle real, sin aviso, la reacción suele ser de 1 a 1.5 s: por eso la regla pide 2 segundos.';
     $('fNota').textContent = nota;
     $('resultado').hidden = false;
-    setTimeout(() => $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 800);
     if (window.gtag) gtag('event', 'sim_2seg_resultado', { mundo: mundo.n, resultado: ok ? 'a_tiempo' : 'choque', segundos: Math.round(seg * 10) / 10, estrellas });
   }
 
@@ -485,7 +513,10 @@
     if (navigator.share) { try { await navigator.share({ title: 'La regla de los 2 segundos', text: txt, url }); } catch (_) {} return; }
     open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
   });
-  $('btnFrenar').addEventListener('pointerdown', e => { e.preventDefault(); frenar(); });
+  $('btnFrenar').addEventListener('pointerdown', e => { e.preventDefault(); if ($('btnFrenar').classList.contains('reintentar')) { iniciar(); return; } frenar(); });
+  document.addEventListener('keydown', e => { if ($('btnFrenar').classList.contains('reintentar') && (e.key === 'Enter' || e.code === 'Space' || e.key === 'r' || e.key === 'R')) { e.preventDefault(); iniciar(); } });
+  $('btnSig2').addEventListener('click', () => $('btnSiguiente').click());
+
   $('pantalla').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (st && (st.fase === 'siguiendo' || st.fase === 'reaccion')) frenar(); });
   document.addEventListener('keydown', e => {
     if (!st) return;

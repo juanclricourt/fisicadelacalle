@@ -132,6 +132,13 @@
   .direc:active{box-shadow:0 2px 0 #b86b00}
   .direc.on{background:#2ecc71;box-shadow:0 6px 0 #1e8a4c;color:#111;opacity:1!important}
   .direc.on::after{content:" ✓"}
+  .reintentar{background:var(--amarillo)!important;color:#111!important;box-shadow:0 6px 0 #b38a12!important;opacity:1!important}
+  .reintentar::after{content:none!important}
+  .post{display:flex;gap:12px 18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .post .btn{padding:11px 18px}
+  .ver-exp{color:var(--amarillo);font-weight:700;text-decoration:none;font-size:.92rem}
+  @media(min-width:861px){.mundos{max-height:none}}
+  @media(max-width:860px){.mundos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -162,10 +169,11 @@
       </div>
       <button class="btn frenar direc" id="btnDir" disabled>DIRECCIONAL ➡</button>
       <span class="tecla">En computadora también puedes usar la barra espaciadora o la flecha →</span>
+      <div class="post" id="post" hidden><button type="button" class="btn pri" id="btnSig2" hidden>Siguiente mundo →</button><a class="ver-exp" href="#resultado">📊 Ver la explicación con física ↓</a></div>
     </div>
 
     <aside class="panel">
-      <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / 9 ⭐</span></div>
+      <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / <span id="totMax">30</span> ⭐</span></div>
       <div class="mundos" id="listaMundos"></div>
       <div class="truco">
         <h3>¿Por qué importa?</h3>
@@ -175,7 +183,7 @@
   </section>
 
   <section class="resultado" id="resultado" hidden>
-    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 3 mundos!</b><span id="finalTxt"></span></div>
+    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 10 mundos!</b><span id="finalTxt"></span></div>
     <div class="veredicto" id="veredicto"><div><b id="vTitulo"></b><span id="vTexto"></span></div><div class="estrellas" id="vEstrellas"></div></div>
 
     <div class="acciones" style="margin-bottom:12px">
@@ -214,6 +222,15 @@
 (() => {
   const L = 4.4, LEY = 50, A_EMERG = 7, A_SUAVE = 2.5, V_GIRO = 2.5;
   const $ = id => document.getElementById(id);
+
+  // Botón grande: después de cada intento se vuelve "Intentar otra vez"
+  function modoReintentar(on, paso) {
+    const b = $('btnDir'); if (!b.dataset.txt) b.dataset.txt = b.textContent;
+    b.classList.toggle('reintentar', on);
+    if (on) { b.hidden = false; b.disabled = false; b.classList.remove('on'); b.textContent = '↻ INTENTAR OTRA VEZ'; } else b.textContent = b.dataset.txt;
+    $('post').hidden = !(on && paso !== undefined);
+    $('btnSig2').hidden = !paso;
+  }
   const cv = $('lienzo'), ctx = cv.getContext('2d');
 
   // v: km/h · gap: metros entre los carros · dB: metros antes del giro donde empiezas a frenar
@@ -221,7 +238,14 @@
   const MUNDOS = [
     { n: 1, nombre: 'Calle del barrio', ico: '🏘️', v: 40, gap: 12, dB: 14, aP: 4.5, rF: 1.0, atento: true,  txt: 'A 40 km/h. El carro de atrás va atento y a buena distancia.' },
     { n: 2, nombre: 'El de atrás, pegado', ico: '😬', v: 40, gap: 8, dB: 12, aP: 5.0, rF: 1.5, atento: false, txt: 'Igual que en el episodio 01: el de atrás va pegado y distraído.' },
-    { n: 3, nombre: 'Avenida', ico: '🚦', v: 60, gap: 14, dB: 26, aP: 5.3, rF: 1.5, atento: false, txt: 'A 60 km/h necesitas frenar más para doblar. Avisa con tiempo.' }
+    { n: 3, nombre: 'Avenida', ico: '🚦', v: 60, gap: 14, dB: 26, aP: 5.3, rF: 1.5, atento: false, txt: 'A 60 km/h necesitas frenar más para doblar. Avisa con tiempo.' },
+    { n: 4, nombre: 'Con lluvia', ico: '🌧️', v: 40, gap: 10, dB: 16, aP: 4.0, rF: 1.5, aEm: 4.4, mojado: true, atento: false, txt: 'Con la calle mojada, el de atrás no puede frenar tan fuerte.' },
+    { n: 5, nombre: 'Camioneta pegada', ico: '🛻', v: 60, gap: 10, dB: 26, aP: 5.3, rF: 1.5, color: '#6b7280', atento: false, txt: 'A 60 km/h con una camioneta a 10 m de tu parachoques.' },
+    { n: 6, nombre: 'De noche', ico: '🌙', v: 40, gap: 7, dB: 13, aP: 5.0, rF: 2.0, noche: true, atento: false, txt: 'De noche y el de atrás va cansado: tarda más en reaccionar.' },
+    { n: 7, nombre: 'Taxi apurado', ico: '🚕', v: 60, gap: 8, dB: 26, aP: 5.3, rF: 1.3, color: '#ffc72c', atento: false, txt: 'Un taxi apurado, pegado detrás de ti a 60 km/h.' },
+    { n: 8, nombre: 'Avenida mojada', ico: '🌊', v: 60, gap: 14, dB: 30, aP: 4.6, rF: 1.5, aEm: 4.4, mojado: true, atento: false, txt: 'A 60 km/h en mojado. Avisa mucho antes.' },
+    { n: 9, nombre: 'Hora pico', ico: '🚗', v: 40, gap: 6, dB: 12, aP: 5.0, rF: 1.5, atento: false, txt: 'Tráfico de hora pico: el de atrás va a solo 6 m.' },
+    { n: 10, nombre: 'La prueba final', ico: '🏆', v: 60, gap: 10, dB: 30, aP: 4.6, rF: 1.8, aEm: 4.4, mojado: true, noche: true, atento: false, txt: 'De noche, mojado, a 60 km/h y el de atrás cansado. Sin aviso a tiempo, no hay manera.' }
   ];
   let progreso = {};
   try { progreso = JSON.parse(localStorage.getItem('fdc_direc') || '{}') || {}; } catch (_) {}
@@ -245,7 +269,7 @@
       b.addEventListener('click', () => { if (!ok || jugando()) return; mundo = m; $('resultado').hidden = true; pintarMundos(); listo(); });
       lista.appendChild(b);
     });
-    $('totEstrellas').textContent = tot;
+    $('totEstrellas').textContent = tot; $('totMax').textContent = MUNDOS.length * 3;
   }
 
   function nuevo() {
@@ -254,12 +278,13 @@
              tSig: null, dSig: null, tFreno: null, giro: 0, choque: false, flash: 0, gapMin: mundo.gap };
   }
   function listo(extra) {
+    modoReintentar(false);
     st = nuevo(); dibujar(st);
     $('hudMundo').textContent = 'Mundo ' + mundo.n; $('hudDist').textContent = Math.round(st.T) + ' m'; $('hudEstado').textContent = 'Listo';
     $('btnDir').disabled = true; $('btnDir').classList.remove('on');
     const a = $('aviso'); a.hidden = false;
-    a.innerHTML = (extra || '') + `<span class="num">Mundo ${mundo.n} de 3</span><h2>${mundo.ico} ${mundo.nombre}</h2><p>${mundo.txt}</p>
-      <div class="reglas"><span>${mundo.v} km/h</span><span>🚗 ${mundo.gap} m detrás</span><span>${mundo.atento ? '👀 Atento' : '📱 Distraído'}</span></div>
+    a.innerHTML = (extra || '') + `<span class="num">Mundo ${mundo.n} de ${MUNDOS.length}</span><h2>${mundo.ico} ${mundo.nombre}</h2><p>${mundo.txt}</p>
+      <div class="reglas"><span>${mundo.v} km/h</span><span>🚗 ${mundo.gap} m detrás</span><span>${mundo.atento ? '👀 Atento' : '📱 Distraído'}</span>${mundo.mojado ? '<span>🌧️ Mojado</span>' : ''}${mundo.noche ? '<span>🌙 Noche</span>' : ''}</div>
       <p style="font-size:.85rem">Tu carro frena solo para doblar. Tú solo decides <b>cuándo poner la direccional</b>.</p>
       <button class="btn pri" id="btnIniciar">▶ Arrancar</button>`;
     $('btnIniciar').addEventListener('click', iniciar);
@@ -307,7 +332,7 @@
     }
     // calle principal + aceras
     ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x0 - 1.4 * ppm, 0, ancho + 2.8 * ppm, H);
-    ctx.fillStyle = '#3a3e45'; ctx.fillRect(x0, 0, ancho, H);
+    ctx.fillStyle = mundo.mojado ? '#2b3036' : '#3a3e45'; ctx.fillRect(x0, 0, ancho, H);
     // calle lateral a la derecha (donde se dobla)
     const yT = Y(e.T), anchoL = 7 * ppm;
     ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x0 + ancho, yT - anchoL/2 - 1.4 * ppm, W, anchoL + 2.8 * ppm);
@@ -329,7 +354,8 @@
     ctx.strokeStyle = 'rgba(255,162,0,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(carril, yT + 2 * ppm); ctx.quadraticCurveTo(carril, yT, carril + 4 * ppm, yT); ctx.stroke();
     // carro de atrás (blanco)
     const frenandoP = e.tFreno !== null;
-    carro(carril, Y(e.sF + L/2), '#e9e9e9', e.aF > 0.1, false);
+    if (mundo.noche) { ctx.fillStyle = 'rgba(4,6,12,.6)'; ctx.fillRect(0, 0, W, H); }
+    carro(carril, Y(e.sF + L/2), mundo.color || '#e9e9e9', e.aF > 0.1, false);
     // tu carro (azul) y el giro
     let cx = carril, cy = Y(e.sP - L/2), ang = 0;
     if (e.giro > 0) { const k = e.giro; ang = k * Math.PI / 2; cx = carril + k * k * 3.5 * ppm; cy = Y(e.sP - L/2) - k * .5 * ppm; }
@@ -344,6 +370,7 @@
 
   // ---------- Juego ----------
   function iniciar() {
+    modoReintentar(false);
     st = nuevo(); st.fase = 'manejando'; st.aF = 0;
     $('aviso').hidden = true; $('resultado').hidden = true;
     $('btnDir').disabled = false; $('btnDir').classList.remove('on');
@@ -376,7 +403,7 @@
     let objetivo = e.v;
     if (vioDir) objetivo = Math.min(objetivo, e.v * .55);
     if (vioFreno) objetivo = e.giro > 0 ? Math.min(objetivo, V_GIRO) : 0;
-    if (e.vF > objetivo) { e.aF = vioFreno ? A_EMERG : A_SUAVE; e.vF = Math.max(objetivo, e.vF - e.aF * dt); } else e.aF = 0;
+    if (e.vF > objetivo) { e.aF = vioFreno ? (mundo.aEm || A_EMERG) : A_SUAVE; e.vF = Math.max(objetivo, e.vF - e.aF * dt); } else e.aF = 0;
     e.sF += e.vF * dt;
     const gap = e.sP - L - e.sF; e.gapMin = Math.min(e.gapMin, gap);
     $('hudDist').textContent = Math.max(0, Math.round(e.T - e.sP)) + ' m';
@@ -392,6 +419,7 @@
     (function fx(n) { e.flash = Math.max(0, 1 - (n - t0) / 600); dibujar(e); if (e.flash > 0) requestAnimationFrame(fx); })(t0);
     $('hudEstado').textContent = e.choque ? 'Choque' : 'Listo';
     resultado(); pintarMundos();
+    modoReintentar(true, !$('btnSiguiente').hidden);
   }
 
   const f1 = n => n.toFixed(1);
@@ -401,10 +429,10 @@
     const seg = sinDir ? 0 : d / v, ok = !e.choque && !sinDir;
     const estrellas = ok ? (d >= LEY ? 3 : d >= 30 ? 2 : 1) : 0;
     if (ok && estrellas > (progreso[mundo.n] || 0)) { progreso[mundo.n] = estrellas; guardar(); }
-    const sig = ok && mundo.n < 3 ? MUNDOS[mundo.n] : null;
+    const sig = ok && mundo.n < MUNDOS.length ? MUNDOS[mundo.n] : null;
     $('btnSiguiente').hidden = !sig;
-    $('final').hidden = !(ok && mundo.n === 3);
-    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de 9 estrellas.`; }
+    $('final').hidden = !(ok && mundo.n === MUNDOS.length);
+    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de ${MUNDOS.length * 3} estrellas.`; }
     ultimo = { ok, d, mundo: mundo.n, estrellas, choque: e.choque };
 
     $('veredicto').className = 'veredicto ' + (ok ? 'ok' : 'mal');
@@ -430,7 +458,6 @@
     $('fL').innerHTML = 'Con la ley: t = 50 m ÷ ' + f1(v) + ' m/s = <em>' + f1(LEY / v) + ' s</em> de aviso';
     $('fNota').textContent = 'Tu carro empezó a frenar ' + mundo.dB + ' m antes del giro. Sin aviso, el de atrás solo reacciona cuando ve tus luces de freno, y tarda ' + mundo.rF.toFixed(1) + ' s: a ' + mundo.v + ' km/h eso son ' + f1(v * mundo.rF) + ' m sin frenar, y solo iba a ' + mundo.gap + ' m de ti.';
     $('resultado').hidden = false;
-    setTimeout(() => $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
     if (window.gtag) gtag('event', 'sim_direc_resultado', { mundo: mundo.n, resultado: e.choque ? 'choque' : sinDir ? 'sin_direccional' : 'a_tiempo', metros: sinDir ? 0 : Math.round(d), estrellas });
   }
 
@@ -446,7 +473,10 @@
     if (navigator.share) { try { await navigator.share({ title: 'La direccional', text: txt, url }); } catch (_) {} return; }
     open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
   });
-  $('btnDir').addEventListener('pointerdown', e => { e.preventDefault(); direccional(); });
+  $('btnDir').addEventListener('pointerdown', e => { e.preventDefault(); if ($('btnDir').classList.contains('reintentar')) { iniciar(); return; } direccional(); });
+  document.addEventListener('keydown', e => { if ($('btnDir').classList.contains('reintentar') && (e.key === 'Enter' || e.code === 'Space' || e.key === 'r' || e.key === 'R')) { e.preventDefault(); iniciar(); } });
+  $('btnSig2').addEventListener('click', () => $('btnSiguiente').click());
+
   $('pantalla').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (jugando()) direccional(); });
   document.addEventListener('keydown', e => { if ((e.code === 'Space' || e.key === 'ArrowRight') && jugando()) { e.preventDefault(); direccional(); } });
   $('y').textContent = new Date().getFullYear();

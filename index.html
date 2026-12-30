@@ -538,7 +538,7 @@
         </div>
       </div>
       <button type="button" class="ms-frenar" id="msFrenar" disabled>FRENAR</button>
-      <a class="ms-mas" href="simuladores/frenado.html">Juega los 6 mundos completos →</a>
+      <a class="ms-mas" href="simuladores/frenado.html">Juega los 10 mundos completos →</a>
     </div>
   </div>
 </section>
@@ -593,7 +593,7 @@
     </div>
     <a class="sim-franja" href="simuladores/frenado.html">
       <span class="sim-ico">🎮</span>
-      <span class="sim-txt"><b>¿Crees que frenarías a tiempo?</b> Ponte a prueba en el simulador: algo se atraviesa y tú decides. 6 mundos, cada uno más difícil.</span>
+      <span class="sim-txt"><b>¿Crees que frenarías a tiempo?</b> Ponte a prueba en el simulador: algo se atraviesa y tú decides. 10 mundos, cada uno más difícil.</span>
       <span class="sim-btn">Jugar ahora →</span>
     </a>
   </div>
@@ -928,7 +928,7 @@
       if (window.gtag) gtag('event', 'mini_sim_resultado', { resultado: e.choque ? 'choque' : 'a_tiempo', reaccion: tr !== null ? Math.round(tr * 100) / 100 : null });
     }
     function mostrar(html){
-      capa.innerHTML = html + '<div class="ms-btns"><button type="button" class="btn sec" id="msOtra">↻ Otra vez</button><a class="btn pri" href="simuladores/frenado.html">Jugar los 6 mundos →</a></div>';
+      capa.innerHTML = html + '<div class="ms-btns"><button type="button" class="btn sec" id="msOtra">↻ Otra vez</button><a class="btn pri" href="simuladores/frenado.html">Jugar los 10 mundos →</a></div>';
       capa.hidden = false; $('msOtra').addEventListener('click', iniciar);
     }
     $('msIniciar').addEventListener('click', iniciar);

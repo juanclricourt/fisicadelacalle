@@ -6,7 +6,7 @@
 <title>¿Frenas a tiempo? | Simulador de Física de la Calle</title>
 <link rel="canonical" href="https://fisicadelacalle.com/simuladores/frenado.html">
 <meta property="og:title" content="¿Frenas a tiempo? · Simulador de Física de la Calle">
-<meta property="og:description" content="Pasa los 6 mundos: algo se atraviesa y tienes que frenar a tiempo. La física decide.">
+<meta property="og:description" content="Pasa los 10 mundos: algo se atraviesa y tienes que frenar a tiempo. La física decide.">
 <meta name="description" content="Simulador por mundos: algo se atraviesa y tienes que frenar. Mide tu reacción y descubre con física si frenas a tiempo.">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -114,6 +114,13 @@
     .mundo .est{grid-column:1 / -1;font-size:.74rem}
     .mundo small{display:none}
   }
+  .reintentar{background:var(--amarillo)!important;color:#111!important;box-shadow:0 6px 0 #b38a12!important;opacity:1!important}
+  .reintentar::after{content:none!important}
+  .post{display:flex;gap:12px 18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .post .btn{padding:11px 18px}
+  .ver-exp{color:var(--amarillo);font-weight:700;text-decoration:none;font-size:.92rem}
+  @media(min-width:861px){.mundos{max-height:none}}
+  @media(max-width:860px){.mundos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -128,7 +135,7 @@
   <section class="intro">
     <span class="eti">Simulador 1</span>
     <h1>¿Frenas a tiempo?</h1>
-    <p>Pasa los <b>6 mundos</b>: algo se atraviesa en la calle y tienes que tocar <b>FRENAR</b> a tiempo. Cada mundo es más difícil, y la física decide si te da el espacio.</p>
+    <p>Pasa los <b>10 mundos</b>: algo se atraviesa en la calle y tienes que tocar <b>FRENAR</b> a tiempo. Cada mundo es más difícil, y la física decide si te da el espacio.</p>
   </section>
 
   <section class="juego">
@@ -144,6 +151,7 @@
       </div>
       <button class="btn frenar" id="btnFrenar" disabled>FRENAR</button>
       <span class="tecla">En computadora también puedes usar la barra espaciadora</span>
+      <div class="post" id="post" hidden><button type="button" class="btn pri" id="btnSig2" hidden>Siguiente mundo →</button><a class="ver-exp" href="#resultado">📊 Ver la explicación con física ↓</a></div>
     </div>
 
     <aside class="panel">
@@ -153,7 +161,7 @@
       </div>
 
       <div id="vistaMundos">
-        <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / 18 ⭐</span></div>
+        <div class="progreso"><span>Tu progreso</span><span><b id="totEstrellas">0</b> / <span id="totMax">30</span> ⭐</span></div>
         <div class="mundos" id="listaMundos"></div>
       </div>
 
@@ -187,7 +195,7 @@
   </section>
 
   <section class="resultado" id="resultado" hidden>
-    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 6 mundos!</b><span id="finalTxt"></span></div>
+    <div class="final" id="final" hidden><b>🏆 ¡Pasaste los 10 mundos!</b><span id="finalTxt"></span></div>
     <div class="veredicto" id="veredicto"><div><b id="vTitulo"></b><span id="vTexto"></span></div><div class="estrellas" id="vEstrellas"></div></div>
 
     <div class="acciones" style="margin-bottom:12px">
@@ -237,17 +245,30 @@
 (() => {
   const G = 9.81, PENAL_CEL = 1.0;
   const $ = id => document.getElementById(id);
+
+  // Botón grande: después de cada intento se vuelve "Intentar otra vez"
+  function modoReintentar(on, paso) {
+    const b = $('btnFrenar'); if (!b.dataset.txt) b.dataset.txt = b.textContent;
+    b.classList.toggle('reintentar', on);
+    if (on) { b.hidden = false; b.disabled = false; b.classList.remove('on'); b.textContent = '↻ INTENTAR OTRA VEZ'; } else b.textContent = b.dataset.txt;
+    $('post').hidden = !(on && paso !== undefined);
+    $('btnSig2').hidden = !paso;
+  }
   const cv = $('lienzo'), ctx = cv.getContext('2d');
 
   // ---------- Mundos ----------
-  // D se escogió para que el tiempo máximo para reaccionar baje: 1.35, 0.95, 0.85, 0.8, 0.75 y 0.7 s.
+  // D se escogió para que el tiempo máximo para reaccionar baje de 1.35 s (mundo 1) a 0.55 s (mundo 10).
   const MUNDOS = [
     { n: 1, nombre: 'El barrio',     ico: '🏘️', v: 40,  mu: 0.7, D: 24, obs: 'moto', txt: 'Calle tranquila a 40 km/h. Una moto se atraviesa.' },
     { n: 2, nombre: 'La avenida',    ico: '🚦', v: 60,  mu: 0.7, D: 36, obs: 'carro', txt: 'A 60 km/h. Un carro sale de un callejón sin mirar.' },
     { n: 3, nombre: 'Aguacero',      ico: '🌧️', v: 60,  mu: 0.4, D: 50, obs: 'moto', txt: 'Calle mojada: las gomas agarran menos y frenas más largo.' },
     { n: 4, nombre: 'De noche',      ico: '🌙', v: 60,  mu: 0.7, D: 34, obs: 'carro', noche: true, txt: 'Solo ves lo que alumbran tus luces.' },
     { n: 5, nombre: 'Distracciones', ico: '📱', v: 60,  mu: 0.7, D: 33, obs: 'moto', distraer: true, txt: 'Mensajes, carros de frente… frena solo cuando algo se atraviese en tu carril.' },
-    { n: 6, nombre: 'La autopista',  ico: '🛣️', v: 100, mu: 0.7, D: 76, obs: 'caja', txt: 'A 100 km/h se cae una caja de un camión. Vas a 27.8 metros por segundo.' }
+    { n: 6, nombre: 'La autopista',  ico: '🛣️', v: 100, mu: 0.7, D: 76, obs: 'caja', txt: 'A 100 km/h se cae una caja de un camión. Vas a 27.8 metros por segundo.' },
+    { n: 7, nombre: 'Lluvia de noche', ico: '🌧️', v: 60, mu: 0.4, D: 46, obs: 'carro', noche: true, txt: 'Llueve y es de noche: ves poco y frenas largo.' },
+    { n: 8, nombre: 'Aguacero y celular', ico: '💬', v: 60, mu: 0.4, D: 45, obs: 'moto', distraer: true, txt: 'Calle mojada, mensajes y carros de frente. Frena solo si algo se atraviesa en tu carril.' },
+    { n: 9, nombre: 'Autopista mojada', ico: '🌊', v: 100, mu: 0.4, D: 115, obs: 'caja', txt: 'A 100 km/h con la calle mojada necesitas casi 100 m solo para frenar.' },
+    { n: 10, nombre: 'La prueba final', ico: '🏆', v: 100, mu: 0.7, D: 72, obs: 'carro', noche: true, distraer: true, txt: 'De noche, a 100 km/h y con distracciones. Solo los mejores la pasan.' }
   ];
   let progreso = {};
   try { progreso = JSON.parse(localStorage.getItem('fdc_mundos') || '{}') || {}; } catch (_) { progreso = {}; }
@@ -275,7 +296,7 @@
       b.addEventListener('click', () => { if (!ok || jugando()) return; mundo = m; pintarMundos(); $('resultado').hidden = true; prepararAviso(); st = nuevoEstado(); dibujar(st); });
       lista.appendChild(b);
     });
-    $('totEstrellas').textContent = tot;
+    $('totEstrellas').textContent = tot; $('totMax').textContent = MUNDOS.length * 3;
   }
 
   document.querySelectorAll('.pestana').forEach(p => p.addEventListener('click', () => {
@@ -296,6 +317,7 @@
   grupo('opV', 'v', 'v', Number); grupo('opMu', 'mu', 'mu', Number); grupo('opCel', 'cel', 'cel', Number);
 
   function prepararAviso(extra) {
+    modoReintentar(false); $('btnFrenar').disabled = true;
     const c = cfg(), a = $('aviso'); a.hidden = false;
     $('hudMundo').textContent = modo === 'mundos' ? 'Mundo ' + c.n : 'Modo libre';
     $('hudV').textContent = c.v + ' km/h';
@@ -303,7 +325,7 @@
     const reglas = [`${c.v} km/h`, c.mu < .6 ? '🌧️ Mojado' : '☀️ Seco'];
     if (c.noche) reglas.push('🌙 Noche'); if (c.cel) reglas.push('📱 Mirando el celular'); if (c.distraer) reglas.push('⚠️ Distracciones');
     a.innerHTML = (extra || '') + (modo === 'mundos'
-      ? `<span class="num">Mundo ${c.n} de 6</span><h2>${c.ico} ${c.nombre}</h2><p>${c.txt}</p>`
+      ? `<span class="num">Mundo ${c.n} de ${MUNDOS.length}</span><h2>${c.ico} ${c.nombre}</h2><p>${c.txt}</p>`
       : `<span class="num">Modo libre</span><h2>Tú escoges</h2><p>Una moto se atraviesa a 35 m. Cambia la velocidad, la calle o el celular y mira qué pasa.</p>`)
       + `<div class="reglas">${reglas.map(r => `<span>${r}</span>`).join('')}</div><button class="btn pri" id="btnIniciar">▶ Arrancar</button>`;
     $('btnIniciar').addEventListener('click', iniciar);
@@ -409,7 +431,7 @@
     }
     carro(carroX, cy, '#3a86ff', e.tFreno !== null && e.t >= e.tFreno);
     if (noche) {
-      const fy = cy - 2.2 * ppm * tam, alcance = 37 * ppm;
+      const fy = cy - 2.2 * ppm * tam, alcance = Math.max(37, c.D + 4) * ppm;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
       ctx.moveTo(carroX - .7 * ppm, fy); ctx.lineTo(carroX + .7 * ppm, fy); ctx.lineTo(carroX + 4.5 * ppm, fy - alcance); ctx.lineTo(carroX - 4.5 * ppm, fy - alcance); ctx.closePath();
       ctx.fillStyle = 'rgba(4,6,12,.88)'; ctx.fill('evenodd');
@@ -441,6 +463,7 @@
   // ---------- Juego ----------
   let tPrev = 0;
   function iniciar() {
+    modoReintentar(false);
     st = nuevoEstado(); st.fase = 'manejando';
     $('aviso').hidden = true; $('resultado').hidden = true;
     const top = $('pantalla').getBoundingClientRect().top;
@@ -458,6 +481,7 @@
       cancelAnimationFrame(raf); st.fase = 'fin'; st.temprano = true; st.tFin = st.t;
       $('btnFrenar').disabled = true; bloquear(false); dibujar(st);
       prepararAviso(`<h2 style="color:#ff8a93">¡Muy pronto! 😅</h2><p>${st.c.distraer ? 'No había nada en tu carril. ' : ''}Frena solo cuando algo se atraviese.</p><hr style="width:60%;border:0;border-top:1px solid #2c3038">`);
+      modoReintentar(true);
       return;
     }
     if (st.fase !== 'reaccion' || st.tToque !== null) return;
@@ -490,6 +514,7 @@
     $('hudEstado').textContent = e.choque ? 'Choque' : 'Detenido';
     mostrarResultado();
     bloquear(false);
+    modoReintentar(true, !$('btnSiguiente').hidden);
   }
 
   // ---------- Resultado ----------
@@ -506,10 +531,10 @@
     const estrellas = ok ? (tTotal <= t3 ? 3 : tTotal <= t2 ? 2 : 1) : 0;
 
     if (modo === 'mundos' && ok && estrellas > (progreso[c.n] || 0)) { progreso[c.n] = estrellas; guardar(); }
-    const sig = modo === 'mundos' && ok && c.n < 6 ? MUNDOS[c.n] : null;
+    const sig = modo === 'mundos' && ok && c.n < MUNDOS.length ? MUNDOS[c.n] : null;
     $('btnSiguiente').hidden = !sig;
-    $('final').hidden = !(modo === 'mundos' && ok && c.n === 6);
-    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de 18 estrellas. ¿Puedes sacar 3 ⭐ en todos?`; }
+    $('final').hidden = !(modo === 'mundos' && ok && c.n === MUNDOS.length);
+    if (!$('final').hidden) { const t = MUNDOS.reduce((s, m) => s + (progreso[m.n] || 0), 0); $('finalTxt').textContent = `Tienes ${t} de ${MUNDOS.length * 3} estrellas. ¿Puedes sacar 3 ⭐ en todos?`; }
     ultimo = { ok, tTotal, v: c.v, vImp: vImp * 3.6, mundo: modo === 'mundos' ? c.n : 0, estrellas };
 
     $('veredicto').className = 'veredicto ' + (ok ? 'ok' : 'mal');
@@ -546,7 +571,6 @@
     $('fNota').textContent = nota;
 
     $('resultado').hidden = false;
-    setTimeout(() => $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 800);
     if (window.gtag) gtag('event', 'sim_frenado_resultado', { modo, mundo: ultimo.mundo, resultado: ok ? 'a_tiempo' : 'choque', estrellas, reaccion: Math.round(tTotal * 100) / 100 });
   }
 
@@ -567,7 +591,10 @@
     if (navigator.share) { try { await navigator.share({ title: '¿Frenas a tiempo?', text: txt, url }); } catch (_) {} return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
   });
-  $('btnFrenar').addEventListener('pointerdown', e => { e.preventDefault(); frenar(); });
+  $('btnFrenar').addEventListener('pointerdown', e => { e.preventDefault(); if ($('btnFrenar').classList.contains('reintentar')) { iniciar(); return; } frenar(); });
+  document.addEventListener('keydown', e => { if ($('btnFrenar').classList.contains('reintentar') && (e.key === 'Enter' || e.code === 'Space' || e.key === 'r' || e.key === 'R')) { e.preventDefault(); iniciar(); } });
+  $('btnSig2').addEventListener('click', () => $('btnSiguiente').click());
+
   $('pantalla').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (jugando()) frenar(); });
   document.addEventListener('keydown', e => { if ((e.code === 'Space' || e.key === ' ') && jugando()) { e.preventDefault(); frenar(); } });
   $('y').textContent = new Date().getFullYear();
