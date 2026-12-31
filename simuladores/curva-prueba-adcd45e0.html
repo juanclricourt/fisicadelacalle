@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>La curva | Simulador de Física de la Calle</title>
-<link rel="canonical" href="https://fisicadelacalle.com/simuladores/curva.html">
+<link rel="canonical" href="https://fisicadelacalle.com/simuladores/curva-prueba-adcd45e0.html">
 <meta property="og:title" content="La curva · Simulador de Física de la Calle">
 <meta property="og:description" content="¿A qué velocidad entras a la curva? Si te pasas, la fricción no te sostiene. La física lo explica.">
 <meta name="description" content="Simulador de curvas: frena antes de entrar y descubre con física la velocidad máxima de una curva, seca o mojada.">
@@ -13,8 +14,6 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-YNES1542SD"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YNES1542SD');</script>
 <style>
   :root{--asfalto:#16181c;--asfalto2:#1f2228;--linea:#2c3038;--amarillo:#ffc72c;--rojo:#e63946;--azul:#3a86ff;--verde:#2ecc71;--texto:#eef0f3;--suave:#a3a9b4}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -312,7 +311,7 @@
     if (top < 0 || top + $('pantalla').offsetHeight + 90 > innerHeight) scrollTo({ top: top + scrollY - 8, behavior: 'smooth' });
     pintarMundos();
     tPrev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(paso);
-    if (window.gtag) gtag('event', 'sim_curva_inicio', { mundo: mundo.n });
+    if (false && window.gtag) gtag('event', 'sim_curva_inicio', { mundo: mundo.n });
   }
   function apretar(on) {
     if (!jugando()) return;
@@ -459,7 +458,7 @@
                             : 'Radio que podías hacer a esa velocidad: r = v² ÷ (μ·g) = ' + f1(ve) + '² ÷ (' + mundo.mu + '×9.8) = <em>' + Math.round(ve * ve / (mundo.mu * G)) + ' m</em> (la curva mide ' + mundo.R + ' m)';
     $('fNota').textContent = 'La velocidad máxima depende de la raíz del radio y de la fricción: con lluvia (μ = 0.4 en vez de 0.7) la misma curva aguanta un 24% menos de velocidad. ' + (mundo.cel ? 'Distraído, tus frenos empezaron ' + mundo.cel + ' s después de apretar: a ' + mundo.v + ' km/h son ' + Math.round(mundo.v / 3.6 * mundo.cel) + ' m sin frenar.' : '');
     $('resultado').hidden = false;
-    if (window.gtag) gtag('event', 'sim_curva_resultado', { mundo: mundo.n, resultado: ok ? 'paso' : 'se_salio', velocidad: kmh(ve), estrellas });
+    if (false && window.gtag) gtag('event', 'sim_curva_resultado', { mundo: mundo.n, resultado: ok ? 'paso' : 'se_salio', velocidad: kmh(ve), estrellas });
   }
 
   $('btnSiguiente').addEventListener('click', () => { mundo = MUNDOS[ultimo.mundo]; $('resultado').hidden = true; pintarMundos(); listo(); scrollTo({ top: $('pantalla').getBoundingClientRect().top + scrollY - 8, behavior: 'smooth' }); });
@@ -470,7 +469,7 @@
       ? `Pasé el mundo ${ultimo.mundo} de "La curva" ${'★'.repeat(ultimo.estrellas)} entrando a ${kmh(ultimo.ve)} km/h. ¿Tú sabes a qué velocidad tomar una curva? 🚗↪️`
       : `Me salí de la curva a ${kmh(ultimo.ve)} km/h en el simulador de Física de la Calle. ¿Tú lo harías mejor? 🚗💥`;
     const url = location.href.split('#')[0];
-    if (window.gtag) gtag('event', 'sim_curva_compartir');
+    if (false && window.gtag) gtag('event', 'sim_curva_compartir');
     if (navigator.share) { try { await navigator.share({ title: 'La curva', text: txt, url }); } catch (_) {} return; }
     open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
   });
